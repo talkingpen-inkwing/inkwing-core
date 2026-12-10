@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "compiler",
+    "outDir": "build/learn/compiler"
+  },
+  "include": ["compiler/**/*.ts"]
+}

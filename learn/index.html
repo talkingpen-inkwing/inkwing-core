@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>S9KE 与 TypeScript 课程 · Inkwing Core</title>
+  <link rel="stylesheet" href="learn.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">INKWING <span>/</span> CORE</a>
+    <nav aria-label="站点导航"><a href="#overview">总览</a><a href="#cpu">指令集</a><a href="lessons/">课程目录</a><a href="spec.html">详细规格</a><a href="#lab">指令实验</a></nav>
+  </header>
+  <main id="top">
+    <section id="overview" class="overview-home" aria-labelledby="overview-title">
+      <div class="overview-heading">
+        <p class="eyebrow">SN95303 / INDEPENDENT FIRMWARE</p>
+        <h1 id="overview-title">从一颗芯片，<br>看懂一支点读笔。</h1>
+        <p>我们重建 S9KE 指令语义，编写 CPU 模拟器和 TypeScript 编译工具。目标是让自己的固件从源码、编译到测试都可控。</p>
+        <div class="actions overview-actions">
+          <a class="overview-button" href="#system-map">看芯片如何连接</a>
+          <a class="overview-secondary" href="#roadmap">了解我们的路径</a>
+        </div>
+      </div>
+
+      <figure id="system-map" class="system-figure">
+        <div class="instrument-bar">
+          <span>笔内模块 / SN95303FG 引脚功能</span>
+          <span class="instrument-state"><span class="state-dot" aria-hidden="true"></span>LQFP80 pin map</span>
+        </div>
+        <svg class="system-map" viewBox="0 0 1200 780" role="img" aria-labelledby="system-title system-desc">
+          <title id="system-title">SN95303FG LQFP80 引脚功能和笔内模块连接参考</title>
+          <desc id="system-desc">光学传感接口、SN95303FG、SPI Flash、SD卡和扬声器输出位于同一支笔内。图中标出封装脚号及候选复用；除芯片封装功能外，PCB实际连线尚未验证。</desc>
+          <defs>
+            <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#344942" stroke-width=".55" opacity=".5"/></pattern>
+            <marker id="map-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#86efc5"/></marker>
+          </defs>
+          <rect width="1200" height="780" fill="#0b1412"/>
+          <rect width="1200" height="780" fill="url(#map-grid)"/>
+          <text x="32" y="40" class="map-micro">SYSTEM VIEW / ILLUSTRATIVE</text>
+          <rect class="pen-internals-frame" x="35" y="55" width="1130" height="485"/>
+          <text x="55" y="81" class="map-micro">全部模块均在笔内 · 封装脚号按 SN95303FG LQFP80 pin map</text>
+
+          <!-- Optical head shown as a compact icon card, like the SD/Flash modules. -->
+          <g class="map-module optical-module" transform="translate(55 155)">
+            <rect width="350" height="120"/>
+            <circle class="module-icon" cx="44" cy="44" r="17"/>
+            <circle class="module-icon" cx="44" cy="44" r="6"/>
+            <path class="module-icon" d="M44 62V76M34 77H54M29 88H35M41 88H47M53 88H59"/>
+            <text x="108" y="42" class="map-label">光学笔头接口</text>
+            <text x="108" y="67" class="map-note">SEN_D0 #60 · SEN_D1 #61</text>
+            <text x="108" y="91" class="map-note">SEN_CLK #62 · SEN_CMD #63</text>
+            <text x="108" y="111" class="map-pin">封装信号功能 · PCB路线未核</text>
+          </g>
+          <g transform="translate(55 555)">
+            <rect class="book-sheet" width="350" height="200"/>
+            <text x="14" y="21" class="map-micro">PUBLIC OID2 PAPER SAMPLE</text>
+            <g class="oid2-paper" transform="translate(14 31)">
+              <rect width="128" height="128" rx="1"/>
+              <path class="oid2-grid" d="M16 16H112M16 48H112M16 80H112M16 112H112M16 16V112M48 16V112M80 16V112M112 16V112"/>
+              <g class="oid2-locators">
+                <circle cx="16" cy="16" r="3.5"/><circle cx="48" cy="16" r="3.5"/><circle cx="80" cy="16" r="3.5"/><circle cx="112" cy="16" r="3.5"/>
+                <circle cx="16" cy="48" r="3.5"/><circle cx="16" cy="80" r="3.5"/><circle cx="16" cy="112" r="3.5"/>
+              </g>
+              <g class="oid2-centers">
+                <circle cx="48" cy="48" r="1.7"/><circle cx="80" cy="48" r="1.7"/><circle cx="112" cy="48" r="1.7"/>
+                <circle cx="48" cy="80" r="1.7"/><circle cx="80" cy="80" r="1.7"/><circle cx="112" cy="80" r="1.7"/>
+                <circle cx="48" cy="112" r="1.7"/><circle cx="80" cy="112" r="1.7"/><circle cx="112" cy="112" r="1.7"/>
+              </g>
+              <g class="oid2-data-dots">
+                <!-- Raw OID 0xDB3B / 56123: seven locators, C=00, D1..D8=11 01 10 11 00 11 10 11. -->
+                <circle class="oid2-checksum" cx="54" cy="54" r="4.8"/><circle cx="86" cy="42" r="3.8"/><circle cx="106" cy="54" r="3.8"/>
+                <circle cx="42" cy="74" r="3.8"/><circle cx="86" cy="74" r="3.8"/><circle cx="118" cy="86" r="3.8"/>
+                <circle cx="54" cy="106" r="3.8"/><circle cx="74" cy="106" r="3.8"/><circle cx="118" cy="106" r="3.8"/>
+              </g>
+            </g>
+            <text x="160" y="58" class="map-micro">RAW OID2 CODE</text>
+            <text x="160" y="84" class="map-code">56123</text>
+            <text x="160" y="103" class="map-note">0xDB3B · 7 locators</text>
+            <path d="M160 115H333" class="book-fold"/>
+            <text x="160" y="137" class="map-micro">C CHECKSUM · D1–D8 DATA</text>
+            <text x="160" y="157" class="map-note">C=00 · 11 01 10 11</text>
+            <text x="160" y="174" class="map-note">00 11 10 11</text>
+            <text x="160" y="191" class="map-micro">○ C · ● DATA · SMALL CENTERS</text>
+          </g>
+
+          <!-- Package-pin function routes; dashed lines are references, not verified PCB nets. -->
+          <path class="map-wire map-wire-candidate" d="M405 215H438V186H470" marker-end="url(#map-arrow)"/>
+          <path class="map-signal signal-a" d="M405 215H438V186H470"/>
+          <text x="411" y="201" class="map-wire-label">SEN #60–63</text>
+
+          <!-- SN95303FG LQFP80 package: 20 pins on each side; callouts below name used pins. -->
+          <g class="map-chip" transform="translate(470 145)">
+            <path class="chip-pins" d="M13 -18V0M26 -18V0M39 -18V0M52 -18V0M65 -18V0M78 -18V0M91 -18V0M104 -18V0M117 -18V0M130 -18V0M143 -18V0M156 -18V0M169 -18V0M182 -18V0M195 -18V0M208 -18V0M221 -18V0M234 -18V0M247 -18V0M260 -18V0
+              M13 276V294M26 276V294M39 276V294M52 276V294M65 276V294M78 276V294M91 276V294M104 276V294M117 276V294M130 276V294M143 276V294M156 276V294M169 276V294M182 276V294M195 276V294M208 276V294M221 276V294M234 276V294M247 276V294M260 276V294
+              M0 13H-18M0 26H-18M0 39H-18M0 52H-18M0 65H-18M0 78H-18M0 91H-18M0 104H-18M0 117H-18M0 130H-18M0 143H-18M0 156H-18M0 169H-18M0 182H-18M0 195H-18M0 208H-18M0 221H-18M0 234H-18M0 247H-18M0 260H-18
+              M276 13H294M276 26H294M276 39H294M276 52H294M276 65H294M276 78H294M276 91H294M276 104H294M276 117H294M276 130H294M276 143H294M276 156H294M276 169H294M276 182H294M276 195H294M276 208H294M276 221H294M276 234H294M276 247H294M276 260H294"/>
+            <rect class="chip-body" width="276" height="276"/>
+            <path class="chip-inset" d="M17 17H259V259H17Z"/>
+            <circle class="chip-pin-one" cx="13" cy="263" r="3.5"/>
+            <text x="4" y="302" class="chip-pin-number">1</text><text x="250" y="302" class="chip-pin-number">20</text>
+            <text x="299" y="263" class="chip-pin-number">21</text><text x="299" y="17" class="chip-pin-number">40</text>
+            <text x="250" y="-22" class="chip-pin-number">41</text><text x="5" y="-22" class="chip-pin-number">60</text>
+            <text x="-29" y="17" class="chip-pin-number">61</text><text x="-29" y="263" class="chip-pin-number">80</text>
+            <text x="138" y="94" text-anchor="middle" class="chip-name">SN95303FG</text>
+            <text x="138" y="123" text-anchor="middle" class="chip-family">LQFP80 · S9KE</text>
+            <path class="chip-rule" d="M63 145H213"/>
+            <text x="138" y="174" text-anchor="middle" class="chip-copy">指令集 → VM</text>
+            <text x="138" y="200" text-anchor="middle" class="chip-copy">TS → 自有固件</text>
+          </g>
+
+          <!-- Firmware flash -->
+          <path class="map-wire map-wire-candidate" d="M746 222H817V115H866" marker-end="url(#map-arrow)"/>
+          <path class="map-signal signal-b" d="M746 222H817V115H866"/>
+          <text x="772" y="205" class="map-wire-label">SPI pin functions</text>
+          <g class="map-module" transform="translate(870 67)">
+            <rect width="252" height="112"/>
+            <path class="module-icon" d="M22 25H66V71H22ZM31 17V25M43 17V25M55 17V25M31 71V80M43 71V80M55 71V80"/>
+            <text x="87" y="39" class="map-label">SPI Flash</text>
+            <text x="87" y="61" class="map-pin">CS #5 · CLK #10</text>
+            <text x="87" y="82" class="map-pin">MISO #29 · MOSI #40</text>
+            <text x="87" y="101" class="map-pin">pin function · PCB 未核</text>
+          </g>
+
+          <!-- SD card -->
+          <path class="map-wire map-wire-candidate" d="M746 300H818V290H866" marker-end="url(#map-arrow)"/>
+          <path class="map-signal signal-c" d="M746 300H818V290H866"/>
+          <text x="766" y="284" class="map-wire-label">SD1 / SD2 candidates</text>
+          <g class="map-module" transform="translate(870 240)">
+            <rect width="252" height="132"/>
+            <path class="module-icon" d="M30 20H60L72 32V79H30Z M38 68H45M51 68H58M38 77H45M51 77H58"/>
+            <text x="87" y="39" class="map-label">SD 卡</text>
+            <text x="87" y="61" class="map-pin">SD1 #6,27,28,33,34,44</text>
+            <text x="87" y="82" class="map-pin">SD2 #46,47,50,51,55,45</text>
+            <text x="87" y="105" class="map-pin">mux candidates · PCB 未核</text>
+            <text x="87" y="123" class="map-pin">SD2 #50/#51 冲突键/保持</text>
+          </g>
+
+          <!-- VOUTP/VOUTN are on the left package edge at pins 69/71. Route around the package. -->
+          <path class="map-wire map-wire-candidate" d="M452 262H412V510H840V460H866" marker-end="url(#map-arrow)"/>
+          <path class="map-signal signal-d" d="M452 288H420V520H850V480H866" marker-end="url(#map-arrow)"/>
+          <text x="570" y="503" class="map-wire-label">VOUTP #69 / VOUTN #71</text>
+          <g class="map-module" transform="translate(870 415)">
+            <rect width="252" height="100"/>
+            <path class="module-icon" d="M25 43H39L58 29V71L39 57H25Z M66 40Q79 50 66 60M72 31Q94 50 72 69"/>
+            <text x="108" y="44" class="map-label">扬声器输出</text>
+            <text x="108" y="68" class="map-pin">VOUTP #69 · VOUTN #71</text>
+            <text x="108" y="87" class="map-pin">pin function · PCB 未核</text>
+          </g>
+          <text x="868" y="526" class="map-micro">虚线 = pin / mux 候选，不代表 PCB 已连通</text>
+        </svg>
+        <div class="system-mobile" aria-label="系统关系：笔头、SN95303、SPI Flash、SD 卡和音频输出">
+          <article class="mobile-system-pen"><span class="mobile-pen-icon" aria-hidden="true">◎</span><div><strong>纸面点阵 → 光学笔头</strong><small>笔头读取 OID 输入</small></div></article>
+          <article class="mobile-oid-sample"><span class="eyebrow">OID2 RAW CODE · 7 LOCATORS</span><strong>56123 <small>0xDB3B</small></strong><span>○ C=00 · D1–D8: 11 01 10 11 00 11 10 11</span></article>
+          <div class="mobile-signal"><span aria-hidden="true">↓</span>输入信号</div>
+          <article class="mobile-system-chip"><span class="eyebrow">芯片 / 示意</span><strong>SN95303 · S9KE CPU</strong><small>指令集 → VM → 自有固件</small></article>
+          <div class="mobile-signal"><span aria-hidden="true">↓</span>连接外设</div>
+          <div class="mobile-system-modules">
+            <article><strong>SPI Flash</strong><small>CS #5 · CLK #10 · MISO #29 · MOSI #40</small></article>
+            <article><strong>SD / MMC</strong><small>SD1 / SD2 pinmux 候选；走线未核</small></article>
+            <article><strong>扬声器</strong><small>VOUTP #69 / VOUTN #71</small></article>
+          </div>
+        </div>
+        <figcaption>OID2 点阵结构参照公开 <a href="https://github.com/entropia/tip-toi-reveng/blob/master/oid-decoder.html" rel="noreferrer">OID2 解码样例</a>：7 个定位点连成 L 形，C 校验点空心，D1–D8 数据点按两位方向编码。码值 56123（0xDB3B）是按该规则生成的格式示例，未声称被特定笔型识别。虚线表示 pin/mux 候选，不代表已核实 PCB 连通。</figcaption>
+      </figure>
+
+      <details class="pinout-details">
+        <summary>展开 LQFP80 引脚与笔内模块连接候选</summary>
+        <p class="hint">脚号来自 SN95303FG pin map；每行区分芯片引脚功能与板级连接状态。SD1/SD2 是互斥复用候选，实际 PCB 走线尚未测通。</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">模块</th><th scope="col">信号 / LQFP80 脚号</th><th scope="col">状态</th></tr></thead><tbody>
+          <tr><th scope="row">光学笔头接口</th><td>SEN_D0 #60 · SEN_D1 #61 · SEN_CLK #62 · SEN_CMD #63</td><td>芯片传感器接口功能；到笔头的 PCB 走线未核。</td></tr>
+          <tr><th scope="row">SPI Flash</th><td>P1.0 / CS #5 · P1.1 / CLK #10 · P1.2 / MISO #29 · P1.3 / MOSI #40</td><td>芯片 SPI 复用功能参考；未确认样板使用这组脚。</td></tr>
+          <tr><th scope="row">SD1 复用候选</th><td>CLK P4.0 #6 · CMD P4.1 #27 · D0 P4.2 #28 · D1 P4.3 #33 · D2 P4.4 #34 · D3 P4.5 #44</td><td>封装复用候选；实际 SD 路线未知。</td></tr>
+          <tr><th scope="row">SD2 复用候选</th><td>CLK P3.11 #46 · CMD P3.12 #47 · D0 P3.13 #50 · D1 P3.14 #51 · D2 P3.15 #55 · D3 P4.6 #45</td><td>#50/#51 与当前 K0/HOLD 配置冲突，不能当作已接线方案。</td></tr>
+          <tr><th scope="row">扬声器输出</th><td>VOUTP #69 · VOUTN #71</td><td>芯片音频输出脚；扬声器 PCB 路径未核。</td></tr>
+          <tr><th scope="row">按键与保持</th><td>K0 P3.13 #50 · K1 P0.7 #38 · K2 P0.8 #39 · K3 P0.9 #35 · K4 P0.10 #37 · K5 P4.8 #49 · HOLD P3.14 #51</td><td>当前样板配置映射；不代表外壳按键、极性和 PCB 走线已验证。</td></tr>
+        </tbody></table></div>
+      </details>
+
+      <div class="overview-facts" aria-label="项目工作内容">
+        <article><p class="eyebrow">01 / RECONSTRUCT</p><h2>重建指令集</h2><p>观察机器字、寄存器和控制流，整理成可解释、可运行的 S9KE 子集。</p></article>
+        <article><p class="eyebrow">02 / SIMULATE</p><h2>运行自己的 VM</h2><p>在浏览器里执行编译结果，逐步看 CPU 状态和程序行为。</p></article>
+        <article><p class="eyebrow">03 / BUILD</p><h2>编译自己的固件</h2><p>用 TypeScript 写逻辑，生成 S9KE 程序，再向可控的点读固件推进。</p></article>
+      </div>
+
+      <section id="models" class="model-samples" aria-labelledby="models-title">
+        <div class="model-heading"><div><p class="eyebrow">PEN SAMPLES</p><h2 id="models-title">四支原笔，同一类芯片平台</h2></div><p>下方是按你提供的原笔照片重新绘制的单色轮廓示意，不使用品牌 Logo 或原照片。</p></div>
+        <div class="model-grid">
+          <article class="model-card">
+            <svg viewBox="0 0 80 132" role="img" aria-label="带触角和分节笔身的毛毛虫点读笔单色轮廓">
+              <path d="M29 25Q25 8 19 8M51 25Q55 8 61 8"/><circle cx="19" cy="7" r="3"/><circle cx="61" cy="7" r="3"/>
+              <path d="M25 42Q22 24 40 20Q58 24 55 42L53 52Q60 58 57 68Q62 76 57 85Q61 94 55 102L40 125L25 102Q19 94 23 85Q18 76 23 68Q20 58 27 52Z"/>
+              <path d="M25 58Q40 65 56 58M23 76Q40 83 58 76M23 94Q40 101 56 94"/>
+              <circle cx="34" cy="39" r="2"/><circle cx="46" cy="39" r="2"/><path d="M36 46Q40 49 44 46"/>
+              <circle cx="40" cy="54" r="4"/>
+            </svg>
+            <h3>毛毛虫二代</h3><p>非 Wi‑Fi 版本</p>
+          </article>
+          <article class="model-card">
+            <svg viewBox="0 0 80 132" role="img" aria-label="星形笔头和三颗星形按键的斑马英语点读笔单色轮廓">
+              <path d="M40 5L47 23L67 24L52 37L57 56L40 46L23 56L28 37L13 24L33 23Z"/>
+              <path d="M31 49Q40 54 49 49L53 112L40 128L27 112Z"/>
+              <path d="M40 62L43 68L50 69L45 73L47 80L40 76L33 80L35 73L30 69L37 68Z"/>
+              <path d="M40 81L43 87L50 88L45 92L47 99L40 95L33 99L35 92L30 88L37 87Z"/>
+              <path d="M40 100L43 106L50 107L45 111L47 118L40 114L33 118L35 111L30 107L37 106Z"/>
+            </svg>
+            <h3>斑马 英语点读笔</h3><p>旧款样本</p>
+          </article>
+          <article class="model-card">
+            <svg viewBox="0 0 80 132" role="img" aria-label="猫头或爪形顶部和长柄的慧读国际点读笔单色轮廓">
+              <path d="M18 37Q12 18 28 16Q34 2 45 14Q62 7 65 27Q74 39 61 51Q54 61 40 60Q23 60 18 49Q12 44 18 37Z"/>
+              <circle cx="28" cy="31" r="4"/><circle cx="39" cy="25" r="4"/><circle cx="51" cy="28" r="4"/><circle cx="59" cy="37" r="4"/>
+              <path d="M30 39Q40 31 51 40Q52 49 41 51Q29 49 30 39Z"/>
+              <path d="M28 57Q40 62 53 57L55 111Q54 120 41 128Q27 120 26 111Z"/>
+              <circle cx="40" cy="80" r="7"/><path d="M34 102H47"/>
+            </svg>
+            <h3>慧读国际</h3><p>旧款样本</p>
+          </article>
+          <article class="model-card">
+            <svg viewBox="0 0 80 132" role="img" aria-label="鹦鹉头和弯喙造型的叽里呱啦点读笔单色轮廓">
+              <path d="M33 43Q17 36 23 18Q28 4 46 10Q58 13 57 27L72 34L57 40Q54 55 42 59Z"/>
+              <path d="M24 25Q12 18 17 8Q27 11 32 17"/><circle cx="45" cy="25" r="3"/>
+              <path d="M37 56Q48 60 56 53L56 111Q54 121 41 129Q28 121 26 111L27 63Z"/>
+              <circle cx="41" cy="78" r="6"/><circle cx="41" cy="96" r="6"/>
+            </svg>
+            <h3>叽里呱啦</h3><p>旧款样本</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="roadmap" class="firmware-roadmap" aria-labelledby="roadmap-title">
+        <p class="eyebrow">OUR PATH</p><h2 id="roadmap-title">让点读固件从芯片开始可控</h2>
+        <div class="roadmap-flow"><span>指令集</span><b aria-hidden="true">→</b><span>CPU VM</span><b aria-hidden="true">→</b><span>TypeScript 编译器</span><b aria-hidden="true">→</b><strong>自有固件</strong></div>
+        <p>先在模拟器里验证，再用对应实物样机核对。目标是掌握自己的源代码、构建过程和固件行为。</p>
+      </section>
+      <p class="overview-disclaimer">芯片绘为 LQFP80，脚号按 SN95303FG pin map；连线展示芯片功能脚和复用候选。PCB 实际走线、器件型号和按键极性均需实板测量确认。</p>
+    </section>
+
+    <section id="cpu" aria-labelledby="cpu-title">
+      <p class="eyebrow section-kicker">FROM THE WHOLE PEN TO THE CPU</p>
+      <div class="hero">
+        <div class="intro">
+          <p class="eyebrow">S9KE / 01 · CPU 入门</p>
+          <h1 id="cpu-title">一条指令，<br>CPU 做了什么？</h1>
+          <p>用减法比较两个数。结果为零，CPU 就跳到另一条指令。在图上一步步看它怎么决定。</p>
+          <a class="next-link" href="#cpu-basics">认识图里的名词 <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="cpu-example">
+          <div class="instrument-bar">
+            <span>S9KE <span class="subtle">/ 信号视图</span></span>
+            <span class="instrument-state"><span class="state-dot" aria-hidden="true"></span><span id="cpu-stage">步骤 01 / 03</span></span>
+          </div>
+          <div class="cpu-controls">
+            <label for="cpu-input">输入 Y0<select id="cpu-input"><option value="5">5 · 两数相同</option><option value="3">3 · 两数不同</option></select></label>
+            <div class="actions" id="cpu-steps" aria-label="演示步骤"></div>
+          </div>
+          <svg viewBox="0 0 560 296" role="img" aria-labelledby="cpu-diagram-title cpu-diagram-desc" class="cpu-diagram">
+            <title id="cpu-diagram-title">寄存器经过减法，结果写入 R0，零标志写入 SSF，JEQ 据此决定 PC</title>
+            <desc id="cpu-diagram-desc">左侧 X0 和 Y0 是两个输入。中间减法分别输出结果和状态，右侧的 PC 记录下一条指令的地址。图下方有当前步骤的文字说明。</desc>
+            <defs><marker id="cpu-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker></defs>
+            <g class="cpu-wire" marker-end="url(#cpu-arrow)"><path id="wire-x" pathLength="100" d="M124 55H162V112H194"/><path id="wire-y" pathLength="100" d="M124 179H162V132H194"/><path id="wire-r" pathLength="100" d="M330 112H366V55H396"/><path id="wire-ssf" pathLength="100" d="M330 132H366V179H396"/><path id="wire-pc" pathLength="100" d="M469 210V235"/></g>
+            <g class="cpu-pulse" aria-hidden="true">
+              <use href="#wire-x"/><use href="#wire-y"/>
+              <use href="#wire-r"/><use href="#wire-ssf"/><use href="#wire-pc"/>
+            </g>
+            <g id="cpu-x" class="cpu-node" transform="translate(16 25)"><rect width="108" height="60"/><text x="54" y="23">X0 · 输入</text><text id="cpu-x-value" x="54" y="46">5</text></g>
+            <g id="cpu-y" class="cpu-node" transform="translate(16 149)"><rect width="108" height="60"/><text x="54" y="23">Y0 · 输入</text><text id="cpu-y-value" x="54" y="46">5</text></g>
+            <g id="cpu-alu" class="cpu-node" transform="translate(194 92)"><rect width="136" height="60"/><text x="68" y="24">SUB</text><text x="68" y="46">减法</text></g>
+            <g id="cpu-r" class="cpu-node" transform="translate(396 25)"><rect width="146" height="60"/><text x="73" y="23">R0 · 结果</text><text id="cpu-r-value" x="73" y="46">—</text></g>
+            <g id="cpu-ssf" class="cpu-node" transform="translate(396 149)"><rect width="146" height="60"/><text x="73" y="23">SSF · 状态灯</text><text id="cpu-z-value" x="73" y="46">—</text></g>
+            <g id="cpu-pc" class="cpu-node" transform="translate(396 235)"><rect width="146" height="58"/><text x="73" y="22">JEQ → PC</text><text id="cpu-pc-value" x="73" y="44">—</text></g>
+          </svg>
+          <figcaption id="cpu-readout" role="status">选择步骤，查看浏览器 VM 里的结果。</figcaption>
+        </figure>
+      </div>
+      <nav class="learning-path" aria-label="学习顺序">
+        <a href="#cpu-basics"><span>01</span> 认识 CPU</a>
+        <a href="#assembly"><span>02</span> 读汇编</a>
+        <a href="#language"><span>03</span> 写 TypeScript</a>
+      </nav>
+      <div id="cpu-basics" class="reading-block">
+        <h2>先认几个名词</h2>
+        <dl class="primer-terms">
+          <div><dt>字（word）</dt><dd>S9KE 的一个字是 <strong>16 位，也就是 2 字节</strong>。PC 按字编号；文件偏移按字节编号。<code>CALLFF</code> 这样的指令占两个字。</dd></div>
+          <div><dt>寄存器</dt><dd>CPU 手边的小格子。<code>X0/X1</code>、<code>Y0/Y1</code> 常放输入，<code>R0/R1</code> 常放结果；<code>MR0/MR1</code> 也参与组成乘累加结果。<code>Ix0/Ix1/Iy0/Iy1</code> 记着去哪里读写。</dd></div>
+          <div><dt><code data-term="PC">PC</code> 和 <code data-term="SP">SP</code></dt><dd><code>PC</code> 记下一条指令的位置。<code>SP</code> 记栈顶位置；调用函数时，栈能暂存返回地址，好让 CPU 回来。</dd></div>
+          <div><dt><code data-term="SSF">SSF</code> 和标志位</dt><dd><code>SSF</code> 是状态寄存器，可以想成一排只会亮或灭的小灯。<code data-term="ZF">ZF</code>：结果为零；<code data-term="NF">NF</code>：结果最高位是 1，按有符号数看就是负数；<code data-term="CF">CF</code>：加法有进位，或减法没有借位。某些跳转会检查这些灯。<a href="spec.html#spec-1">查看其余标志</a>。</dd></div>
+        </dl>
+        <details class="term-lookup"><summary>查看常用缩写的英文</summary>
+          <div class="table-wrap"><table><thead><tr><th scope="col">简称</th><th scope="col">英文</th></tr></thead><tbody id="term-index"></tbody></table></div>
+        </details>
+        <h3>我们的 VM 能跑什么？</h3>
+        <p>颜色旁都有文字。这里说的是浏览器 VM 的覆盖范围；实板证据在参考里另标。</p>
+        <ul id="vm-support" class="vm-support"></ul>
+        <p><a href="#assembly">下一步：读懂几条汇编 →</a></p>
+      </div>
+    </section>
+    <section id="assembly" class="panel learning-section" aria-labelledby="assembly-title">
+      <p class="eyebrow">02 / ASSEMBLY</p><h2 id="assembly-title">先读汇编：每条指令只做一小步</h2>
+      <p><code>ADD</code>、<code>JMP</code> 这样的短名字叫<strong>助记符</strong>。点一下可看英文和中文解释；英文里高亮的字母就是简称取自的部分。完整编码和细节可以跳到规格查。</p>
+      <div class="assembly-basics" id="assembly-basics"></div>
+      <p><strong>大小写只是写法。</strong> 这里统一写成大写；参考里的 <code>Jmp</code>、<code>Callff</code> 就是这里的 <code>JMP</code>、<code>CALLFF</code>。别的工具可能用不同的写法或操作数顺序。</p>
+      <p>汇编里蓝色是寄存器，琥珀色是数值，青绿色是标签；指令旁的文字徽标说明 VM 是否支持。</p>
+      <details id="assembly-lookup"><summary>展开汇编指令表</summary>
+      <label for="assembly-search">查找汇编指令</label>
+      <input type="search" id="assembly-search" placeholder="例如 MOV、Carry、右移">
+      <p class="hint" id="assembly-count" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">助记符</th><th scope="col">英文</th><th scope="col">用途</th><th scope="col">VM</th><th scope="col">参考</th></tr></thead><tbody id="assembly-index"></tbody></table></div>
+      </details>
+      <p><a href="#isa">按指令族浏览</a> · <a href="#language">下一步：把汇编和 TypeScript 对起来 →</a></p>
+    </section>
+    <section id="isa" class="panel learning-section" aria-labelledby="isa-title">
+      <p class="eyebrow">ISA / 指令族</p><h2 id="isa-title">S9KE 指令族速览</h2>
+      <p><a href="spec.html">打开详细规格</a>：查编码、操作数、地址单位、标志、VM 边界和实板证据。DMA、USB 与板级外设不属于 CPU 指令。</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">指令族</th><th scope="col">做什么</th><th scope="col">和 TypeScript 有什么关系</th><th scope="col">查阅</th></tr></thead><tbody id="families"></tbody></table></div>
+    </section>
+    <section id="language" class="panel learning-section" aria-labelledby="language-title">
+      <p class="eyebrow">03 / TYPESCRIPT</p><h2 id="language-title">用 TypeScript 写同一件事</h2>
+      <p><code>return a + b;</code> 说的是要返回什么；<code>ADD R0, X0, Y0</code> 说的是 CPU 怎么加。编译器还要把值搬进寄存器，再把结果交给调用者，所以一行 TS 通常会变成好几条指令。</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">范围</th><th scope="col">当前支持</th><th scope="col">边界</th></tr></thead><tbody>
+        <tr><th scope="row">类型</th><td><code>u16</code>、<code>u32</code>、<code>bool</code>；类型显式声明</td><td>无 <code>number</code>、有符号整数、浮点、指针、强制转换；变量不隐式改宽度</td></tr>
+        <tr><th scope="row">表达式</th><td><code>+ - ~ ! &amp; | ^ &lt;&lt; &gt;&gt; === !== &lt; &lt;= &gt; &gt;= &amp;&amp; ||</code>；括号、函数调用</td><td>无 <code>* / %</code>；移位计数为 u16 字面量；<code>&gt;&gt;</code> 补零，计数按位宽取模</td></tr>
+        <tr><th scope="row">语句</th><td><code>let</code>、<code>const</code>、赋值、块、<code>if/else</code>、<code>while</code>、<code>return</code></td><td>无数组、对象、全局变量、闭包、<code>for</code>、<code>switch</code>、<code>break</code>、<code>++</code>、复合赋值</td></tr>
+        <tr><th scope="row">函数与文件</th><td>具名函数、参数和返回值、静态具名 <code>import/export</code></td><td><code>main()</code> 无参数；各路径须返回；无递归、<code>void</code>、默认或动态导入</td></tr>
+      </tbody></table></div>
+      <p>整数运算在每一步按 16 或 32 位回绕。<code>bool</code> 不能当整数使用。编译器发出的机器字与源代码并非一一对应。</p>
+      <details id="bit-primitives"><summary>进阶：哪些位操作也用于密码学？</summary>
+        <p>异或、加法和移位是很多算法的积木，普通 TS 已经能写。比如固定的 16 位循环左移 3 位，可以用 <code>(x &lt;&lt; 3) | (x &gt;&gt; 13)</code> 拼出来。这是普通表达式，不是专用加密指令。</p>
+        <p>当前 S9KE 指令参考没有确认 AES、SHA 或专用循环移位指令。以后可以先给 TS 加有明确语义的 <code>rotl16</code> / <code>rotl32</code> 库函数或 intrinsic；先验证固定计数，再考虑动态计数和索引移位。MAC 是 DSP 乘累加，不能因为它是专用指令就归为加密指令。</p>
+        <p><a href="spec.html#spec-5">查异或和位运算</a> · <a href="spec.html#spec-6">查移位</a></p>
+      </details>
+    </section>
+    <section id="course" class="learning-section" aria-labelledby="course-title">
+      <p class="eyebrow">练习 / TS → S9KE</p><h2 id="course-title">写代码，再看它变成哪些指令</h2>
+      <p>每课一页，从运算、分支、循环，走到函数与调用。先看一个例子，再改一处、跑一次。</p>
+      <p><a class="next-link" href="lessons/">打开课程目录 →</a></p>
+    </section>
+    <section id="lab" class="panel learning-section" aria-labelledby="lab-title">
+      <p class="eyebrow">04 / VM LAB</p><h2 id="lab-title">精确指令实验</h2>
+      <p><code>s9ke(...)</code> 按名字生成指定的机器字。实验把机器字放进一小块程序 RAM（PRAM）再运行。实板一栏是 v62 实板留档。</p>
+      <form id="lab-form">
+        <div class="workbar">
+          <label for="capture">选择实验<select id="capture"></select></label>
+          <div class="actions"><button id="run-lab" type="submit">执行片段</button><button id="reset-fragment" type="button" class="secondary">恢复例子</button></div>
+        </div>
+        <p id="capture-description"></p>
+        <p id="capture-seed" class="hint"></p>
+        <label for="fragment">指令片段</label>
+        <textarea id="fragment" rows="6" maxlength="4096" spellcheck="false" required></textarea>
+      </form>
+      <p id="lab-status" class="status" role="status"></p>
+      <div id="lab-output" hidden>
+        <div class="table-wrap"><table><thead><tr><th>寄存器 / RAM</th><th>VM 结果</th><th>实板归档 / 预期</th></tr></thead><tbody id="registers"></tbody></table></div>
+        <details><summary>指令与机器字</summary><div class="table-wrap"><table><thead><tr><th>程序 word</th><th>机器字</th><th>指令</th></tr></thead><tbody id="listing"></tbody></table></div></details>
+        <details><summary>执行轨迹（每条指令执行前）</summary><div class="table-wrap"><table><thead><tr><th>步</th><th>PC</th><th>机器字</th><th>SSF</th><th>R0</th><th>R1</th></tr></thead><tbody id="trace"></tbody></table></div></details>
+      </div>
+      <details><summary>接点读笔做对照</summary><p>课程站不访问 USB。在接笔的电脑启动调试桥后，可打开它给出的地址（默认 <a href="http://127.0.0.1:8765/isa-lab/">本机指令测试台</a>）。普通 TS 课程只运行 VM。</p></details>
+    </section>
+    <footer>S9KE 教学 · 隔离 CPU/WASM 运行 · 无需原厂 ROM 或板型配置 <a href="style-preview/">查看样式预览</a></footer>
+  </main>
+  <!-- INSTRUCTION_DIALOG -->
+</body>
+</html>

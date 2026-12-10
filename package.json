@@ -1,0 +1,22 @@
+{
+  "name": "@inkwing/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "exports": {
+    "./compiler/*": "./compiler/*",
+    "./rom/sn95303/*": "./rom/sn95303/*",
+    "./vm/s9ke/*": "./vm/s9ke/*",
+    "./sha256": "./vm/s9ke/sha256.js"
+  },
+  "scripts": {
+    "test": "npm run build:wasm && node --test tests/*.test.mjs",
+    "check": "tsc -p tsconfig.json",
+    "build:learn": "npm run build:wasm && tsc -p tsconfig.learn.json && node scripts/build-learn.mjs",
+    "test:learn": "npm run build:learn && node --test tests/learn-site.mjs",
+    "compile": "node scripts/s9c.mjs",
+    "build:wasm": "bash scripts/build-core-wasm.sh"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}

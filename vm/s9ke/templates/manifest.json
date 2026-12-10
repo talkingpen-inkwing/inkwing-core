@@ -1,0 +1,31 @@
+{
+  "core": {
+    "file": "s9ke.wasm",
+    "bytes": 18827,
+    "sha256": "c0dff4539079ca7ed5bcd3b2ac2107e875ad2cc67d7a4bfddf03d7bf8b2e521b",
+    "historicalOriginalSha256": "0b51c05385ee4d55d08565f43b98c46296ce89d445f0ca6151ea9cab79dff57b",
+    "historicalHookOnlySha256": "ce30196ddb4795129ff0303b682e04123aab3b1317cb3e98d2e6739727180ecd",
+    "patch": {
+      "kind": "source-built-optional-delay-inner-loop",
+      "scope": "Opt-in loop summary preserves logical steps, IO counters and retained trace. v62 hardware-qualified corrections: DMA2 N-1, JLT, OR/XOR/BSET AV, immediate SL 1/8 AV, scalar DM M2, bounded Do/Loop with adjacent rearm and opt-in measured MAC/EMAC.",
+      "dma2LengthEncoding": "N-1",
+      "loopWordStart": 2668235,
+      "loopWordEndExclusive": 2668242,
+      "defaultCoreRunnerAccelerated": false,
+      "hostHookTable": "growable via linker option"
+    },
+    "build": {
+      "script": "scripts/build-core-wasm.sh",
+      "compilerReference": "WASI SDK 25 / clang 19.1.5-wasi-sdk",
+      "compilerUsed": "Homebrew clang version 22.1.4",
+      "toolchainURL": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-25/wasi-sdk-25.0-x86_64-linux.tar.gz",
+      "toolchainArchiveSha256": "52640dde13599bf127a95499e61d6d640256119456d1af8897ab6725bcf3d89c",
+      "sources": {
+        "s9ke.c": "e9baef1d15b9a500188a21ba53e71c09b38390f767e42488ddefeccab8f76d5d",
+        "s9ke.h": "b95b8740dee0a16c6a0e7f5c21351196b88fe781213a23ce02ea4638a22cea4f",
+        "s9-delay-accel.inc": "3be85a540106b36f3a7c2260e0ba1106178d4230cea15bc86a09310db2416558",
+        "s9-v62-loop.inc": "3ca8a89d853562b9bf08e1a3baf70fdbb224bd9bbddeff4fbed8c322fd39a287"
+      }
+    }
+  }
+}
