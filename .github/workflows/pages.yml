@@ -25,7 +25,7 @@ jobs:
           node-version: 22.18.0
 
       - name: Set up GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Install pinned WASI SDK
         shell: bash
@@ -47,7 +47,7 @@ jobs:
           WASM_CC: ${{ runner.temp }}/wasi-sdk-25.0-x86_64-linux/bin/clang
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: build/learn
 
@@ -64,4 +64,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
