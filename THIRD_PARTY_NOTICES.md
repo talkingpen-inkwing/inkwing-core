@@ -9,15 +9,17 @@ repository does not relicense third-party material.
 
 | Reference | Use in this repository | License boundary |
 |---|---|---|
-| [jindroush/albituzka](https://github.com/jindroush/albituzka) | Selected instruction and fixed-ROM symbol-name cross-checks, including names recorded in `rom/sn95303/services.ts`. | Upstream identifies its project as MPL-2.0. This repository's reference does not grant rights to its code. No imported source file has been confirmed in the preliminary review; provenance review is still required before public release. |
-| [entropia/tip-toi-reveng](https://github.com/entropia/tip-toi-reveng) | Public OID2 decoder example cited by the Learn page as a reference for the diagram's point arrangement. | Its repository root identifies an MIT license. The Learn page links to the reference; that link does not relicense its source. No imported source file has been confirmed in the preliminary review; provenance review is still required before public release. |
+| [jindroush/albituzka](https://github.com/jindroush/albituzka) | Selected instruction and fixed-ROM symbol-name cross-checks, including names recorded in `rom/sn95303/services.ts`. | Upstream identifies its project as MPL-2.0. This repository references selected names/semantics; the MPL license does not automatically cover or relicense this repository. No source file from that project was identified as imported in the current inspection. |
+| [entropia/tip-toi-reveng](https://github.com/entropia/tip-toi-reveng) | Public OID2 decoder example cited by the Learn page as a reference for the diagram's point arrangement. | Its repository root identifies an MIT license. The Learn page links to the reference; that link does not relicense its source. No source file from that project was identified as imported in the current inspection. |
 | SONiX SN95302FG/SN95303FG programming/user documentation | Factual instruction and register reference for the SN95302/SN95303 family. | The documentation remains the rights holder's material. This project does not redistribute the manual. Product and company names remain with their owners. |
 
-If a file is found to contain third-party copyrighted code or other protected
+This is a source-path review of the currently identified references, not a
+legal determination or a guarantee that no third-party material exists. If a
+file is found to contain third-party copyrighted code or other protected
 material, report its path and source. Maintainers will review it, then remove or
 replace it, or keep it only when the applicable license and required notices
-are confirmed. Unreviewed material must not be included in a public release.
+are confirmed.
 
-如果发现文件中疑似包含第三方版权代码或其他受保护材料，请报告文件路径和来源。维护者
-会核查，并删除或替换；只有在确认适用许可并补齐必要声明后，才会考虑保留。未经核查的
-材料不得进入公开发布版本。
+以上仅针对当前已知引用做了源码路径核对，不构成法律结论，也不保证仓库中绝无第三方
+材料。如果发现文件疑似包含第三方版权代码或其他受保护材料，请报告文件路径和来源。维护
+者会核查，并删除或替换；只有在确认适用许可并补齐必要声明后，才会考虑保留。

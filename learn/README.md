@@ -1,5 +1,7 @@
 # S9KE 与 TypeScript 课程站
 
+在线课程：[SN95303 / TypeScript Learn](https://talkingpen-inkwing.github.io/inkwing-core/)。
+
 本目录是 Core 的浏览器教学应用，包含指令说明、受限 TypeScript 课程和可运行的 CPU 实验。课程使用本仓库的 TypeScript 编译器和隔离 S9KE CPU VM；不调用 `rom/sn95303/hle`，不运行板级设备 VM，也不加载原厂 ROM 或固件。
 
 在仓库根目录运行：

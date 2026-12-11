@@ -4,6 +4,10 @@
 
 `inkwing-core` 是 SN95302/SN95303（S9KE）芯片级的原生核心仓库。目标是把指令语义、编码/编译、CPU 执行模型和证据边界维护在同一个可复现的源码基线上，并提供一个可交互的 TypeScript/S9KE 学习入口。教学站、编译器、CPU VM 和芯片 ROM 契约应围绕同一套指令定义协同演进。
 
+## 在线 Learn
+
+[打开 SN95303 / TypeScript 学习站](https://talkingpen-inkwing.github.io/inkwing-core/)。站点由本仓的 GitHub Actions 自动构建并发布，使用隔离 CPU/WASM 教学版，不加载原厂 ROM 或板级固件。
+
 Core 的边界止于芯片和固定 ROM 接口：它不实现某一支点读笔的完整板级/产品行为，也不携带原厂 ROM、固件或点读包。MMC-v2 板型、固件构建和整机设备 VM 属于 `inkwing-platform`。不能把 Core 的 CPU VM 或 ROM HLE 称为完整 MMC 固件 VM。
 
 ## 代码分块
