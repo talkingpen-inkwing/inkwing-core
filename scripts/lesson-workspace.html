@@ -1,0 +1,33 @@
+<section aria-labelledby="exercise-title" class="lesson-part">
+  <h2 id="exercise-title">动手试一试</h2>
+  <p id="lesson-challenge"><!-- CHALLENGE --></p>
+  <form id="course-form">
+    <div class="workbar">
+      <label for="source"><code>main.ts</code> <span class="subtle">可编辑</span></label>
+      <div class="actions"><button id="run-course" type="submit">编译并运行 VM</button><button id="reset-source" type="button" class="secondary">恢复例子</button></div>
+    </div>
+    <div class="code-editor">
+      <pre id="source-highlight" aria-hidden="true"></pre>
+      <textarea id="source" rows="8" maxlength="16384" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" required><!-- SOURCE --></textarea>
+    </div>
+    <details id="modules" hidden><summary>本课的其他源码文件</summary><pre id="module-source"></pre></details>
+  </form>
+  <p id="course-status" class="status" role="status">先预测返回值，再运行。</p>
+  <div id="course-output" hidden>
+    <dl id="course-metrics" class="metrics"></dl>
+    <details><summary>机器字、汇编与源码位置</summary>
+      <p class="hint">默认显示与 TS 语句对应的指令。点击助记符可查说明。</p>
+      <label class="check-field"><input type="checkbox" id="show-routine">显示启动、收尾、栈帧和暂存代码</label>
+      <p id="listing-count" class="hint"></p>
+      <div class="table-wrap full-listing" tabindex="0" role="region" aria-label="完整汇编列表"><table><thead><tr><th>程序 word</th><th>机器字</th><th>汇编</th><th>源码位置</th></tr></thead><tbody id="words"></tbody></table></div>
+    </details>
+  </div>
+</section>
+<section aria-labelledby="vm-test-title" class="lesson-part">
+  <h2 id="vm-test-title">用 VM 自测</h2>
+  <p class="hint">运行本课固定用例，核对返回值。「载入练习」会把该用例放进编辑器，可继续修改。</p>
+  <div class="actions" id="exercise-loaders"></div>
+  <div class="actions"><button id="test-lesson" type="button" class="secondary">运行本课测试</button></div>
+  <p id="test-status" class="status" role="status"></p>
+  <div id="test-output" class="table-wrap" hidden><table><thead><tr><th>用例</th><th>预期</th><th>VM 返回</th><th>结果</th></tr></thead><tbody id="test-results"></tbody></table></div>
+</section>
